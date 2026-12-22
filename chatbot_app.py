@@ -81,9 +81,14 @@ def init_state() -> None:
     st.session_state.setdefault("draft_chat_prompt", None)
     st.session_state.setdefault("voice_draft_notice", False)
     st.session_state.setdefault("voice_result", None)
+    st.session_state.setdefault("toast_notice", None)
 
 
 init_state()
+
+if st.session_state.toast_notice:
+    st.toast(st.session_state.toast_notice, icon=":material/check_circle:")
+    st.session_state.toast_notice = None
 
 
 def get_active_chat() -> Dict:
@@ -249,13 +254,20 @@ with st.sidebar:
         st.rerun()
 
     st.markdown("<div class='sidebar-divider'></div>", unsafe_allow_html=True)
-    if st.button("Purge Active Thread", width="stretch", disabled=busy, key="btn_clear_chat"):
+    has_chat_content = bool(active_chat["messages"]) or bool(st.session_state.voice_draft_notice)
+    if st.button(
+        "Clear Chat",
+        width="stretch",
+        disabled=busy or not has_chat_content,
+        key="btn_clear_chat",
+    ):
         active_chat["messages"] = []
         active_chat["title"] = "Untitled Session"
         st.session_state.last_latency_ms = None
         st.session_state.last_route = "Standby"
         st.session_state.draft_chat_prompt = None
         st.session_state.voice_draft_notice = False
+        st.session_state.toast_notice = "Chat cleared."
         st.rerun()
 
 
@@ -650,7 +662,7 @@ elif st.session_state.active_page == "Speech Intelligence":
                 """,
                 unsafe_allow_html=True,
             )
-            with st.container(border=True):
+            with st.container(border=True, key="voice_result_body"):
                 st.markdown(vr["text"])
 
 
@@ -733,10 +745,10 @@ elif st.session_state.active_page == "Telemetry & Quotas":
                     x=times,
                     y=latencies,
                     mode="lines+markers",
-                    line=dict(color="#0284C7", width=3),
-                    marker=dict(size=9, color="#1D4ED8", line=dict(width=2, color="#FFFFFF")),
+                    line=dict(color="#1D4ED8", width=3),
+                    marker=dict(size=9, color="#1E40AF", line=dict(width=2, color="#FFFFFF")),
                     fill="tozeroy",
-                    fillcolor="rgba(37, 99, 235, 0.10)",
+                    fillcolor="rgba(37, 99, 235, 0.08)",
                     name="Latency (ms)",
                 )
             )
