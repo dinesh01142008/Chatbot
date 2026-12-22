@@ -1,0 +1,16 @@
+# Secrets & environment files
+.streamlit/secrets.toml
+.env
+*.env
+
+# Python cache & artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Local notes & OS files
+settings.txt
+.DS_Store
+Thumbs.db
